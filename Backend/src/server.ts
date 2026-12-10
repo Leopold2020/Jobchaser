@@ -1,7 +1,14 @@
 import cors from 'cors';
 import 'dotenv/config';
-import express from 'express';
-import { initDatabase, pool } from './database/index.js';
+import { sql } from 'drizzle-orm';
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from 'express';
+import { db, initDatabase } from './database/index.js';
+import jobRoutes from './routes/job-routes.js';
+import userRoutes from './routes/user-routes.js';
 import { checkForEnvVariable } from './utils/check-env-variable.js';
 
 const app = express();
@@ -13,10 +20,13 @@ const DATABASE_PORT = process.env['DATABASE_PORT'] ?? '5432';
 
 app.use(cors({ origin: CORS_ORIGIN }));
 
+app.use('/jobs', jobRoutes);
+app.use('/users', userRoutes);
+
 app.get('/health', async (_request, response) => {
   try {
-    const healthCheck = await pool.query(
-      "SELECT 'Hello from Express and PostgreSQL!' AS greeting, current_database(), current_user, version()"
+    const healthCheck = await db.execute(
+      sql`SELECT 'Hello from Express and PostgreSQL!' AS greeting, current_database(), current_user, version()`
     );
     response.status(200).json({
       status: 'ok',
@@ -31,15 +41,26 @@ app.get('/health', async (_request, response) => {
   }
 });
 
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof SyntaxError && 'body' in err) {
+    res.status(400).json({ error: 'Invalid JSON payload' });
+    return;
+  }
+  console.error('Unhandled server error:', err);
+  res.status(500).json({ error: 'Internal Server Error' });
+});
+
 initDatabase()
   .then(() => {
     console.log('Database tables verified.');
   })
   .catch((error) => {
     const details =
-      error instanceof Error && error.message
-        ? error.message
-        : String(error);
+      error instanceof Error && error.message ? error.message : String(error);
     console.warn(
       'Could not initialize database tables on startup (check PostgreSQL / DATABASE_URL):',
       details

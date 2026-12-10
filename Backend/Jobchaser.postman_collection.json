@@ -1,0 +1,92 @@
+{
+  "info": {
+    "name": "JobChaser API (Week 9)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Users - List",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users"
+      }
+    },
+    {
+      "name": "Users - Create",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Anna Andersson\",\n  \"email\": \"anna@example.com\",\n  \"password\": \"secret123\"\n}"
+        },
+        "url": "{{baseUrl}}/users"
+      }
+    },
+    {
+      "name": "Users - Get With Jobs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users/1"
+      }
+    },
+    {
+      "name": "Jobs - List All",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/jobs"
+      }
+    },
+    {
+      "name": "Jobs - Get By ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/jobs/1"
+      }
+    },
+    {
+      "name": "Jobs - Create",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 1,\n  \"company\": \"Acme AB\",\n  \"position\": \"Fullstack Developer\",\n  \"role\": \"Fullstack\",\n  \"level\": \"Midweight\",\n  \"contract\": \"Full Time\",\n  \"location\": \"Stockholm\",\n  \"languages\": [\"TypeScript\", \"SQL\"],\n  \"tools\": [\"React\", \"Express\"]\n}"
+        },
+        "url": "{{baseUrl}}/jobs"
+      }
+    },
+    {
+      "name": "Jobs - Update",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"Remote\",\n  \"contract\": \"Part Time\"\n}"
+        },
+        "url": "{{baseUrl}}/jobs/1"
+      }
+    },
+    {
+      "name": "Jobs - Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/jobs/1"
+      }
+    }
+  ]
+}
