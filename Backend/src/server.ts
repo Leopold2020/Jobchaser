@@ -7,6 +7,7 @@ import express, {
   type Response,
 } from 'express';
 import { db, initDatabase } from './database/index.js';
+import authRoutes from './routes/auth-routes.js';
 import jobRoutes from './routes/job-routes.js';
 import userRoutes from './routes/user-routes.js';
 import { checkForEnvVariable } from './utils/check-env-variable.js';
@@ -20,6 +21,7 @@ const DATABASE_PORT = process.env['DATABASE_PORT'] ?? '5432';
 
 app.use(cors({ origin: CORS_ORIGIN }));
 
+app.use('/auth', authRoutes);
 app.use('/jobs', jobRoutes);
 app.use('/users', userRoutes);
 

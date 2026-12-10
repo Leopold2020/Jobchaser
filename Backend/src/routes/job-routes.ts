@@ -2,7 +2,8 @@ import { desc, eq } from 'drizzle-orm';
 import { Router, type Request, type Response } from 'express';
 import { db } from '../database/index.js';
 import { jobs } from '../database/schema.js';
-import { getPgErrorCode, parsePositiveIntId } from '../utils/http-helpers.js';
+import { requireAuth } from '../middleware/auth-middleware.js';
+import { parsePositiveIntId } from '../utils/http-helpers.js';
 
 const router = Router();
 
@@ -14,6 +15,21 @@ router.get('/', async (_req: Request, res: Response) => {
   } catch (error) {
     console.error('Error fetching jobs:', error);
     res.status(500).json({ error: 'Failed to fetch jobs' });
+  }
+});
+
+// GET /jobs/mine - hämta endast den inloggade användarens egna jobb
+router.get('/mine', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const myJobs = await db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.userId, req.user!.id))
+      .orderBy(desc(jobs.id));
+    res.status(200).json(myJobs);
+  } catch (error) {
+    console.error('Error fetching user jobs:', error);
+    res.status(500).json({ error: 'Failed to fetch your jobs' });
   }
 });
 
@@ -39,10 +55,9 @@ router.get('/:id', async (req: Request, res: Response) => {
   }
 });
 
-// POST /jobs - skapa ett nytt jobb
-router.post('/', async (req: Request, res: Response) => {
+// POST /jobs - skapa ett nytt jobb (skyddad, knyts till req.user.id)
+router.post('/', requireAuth, async (req: Request, res: Response) => {
   const {
-    userId,
     company,
     logo,
     position,
@@ -71,23 +86,11 @@ router.post('/', async (req: Request, res: Response) => {
     return;
   }
 
-  const parsedUserId =
-    typeof userId === 'number'
-      ? Number.isSafeInteger(userId) && userId > 0
-        ? userId
-        : null
-      : parsePositiveIntId(typeof userId === 'string' ? userId : undefined);
-
-  if (parsedUserId === null) {
-    res.status(400).json({ error: 'userId must be a valid positive integer' });
-    return;
-  }
-
   try {
     const [createdJob] = await db
       .insert(jobs)
       .values({
-        userId: parsedUserId,
+        userId: req.user!.id,
         company: company.trim(),
         logo: typeof logo === 'string' ? logo.trim() : '',
         position: position.trim(),
@@ -110,16 +113,12 @@ router.post('/', async (req: Request, res: Response) => {
 
     res.status(201).json(createdJob);
   } catch (error) {
-    if (getPgErrorCode(error) === '23503') {
-      res.status(400).json({ error: 'Referenced user does not exist' });
-      return;
-    }
     console.error('Error creating job:', error);
     res.status(500).json({ error: 'Failed to create job' });
   }
 });
 
-// PUT / PATCH /jobs/:id - uppdatera ett jobb
+// PUT / PATCH /jobs/:id - uppdatera ett eget jobb (skyddad + ägarskapskontroll)
 async function updateJobHandler(req: Request, res: Response) {
   const id = parsePositiveIntId(req.params.id);
   if (id === null) {
@@ -171,16 +170,22 @@ async function updateJobHandler(req: Request, res: Response) {
   }
 
   try {
+    const [existingJob] = await db.select().from(jobs).where(eq(jobs.id, id));
+    if (!existingJob) {
+      res.status(404).json({ error: 'Job not found' });
+      return;
+    }
+
+    if (existingJob.userId !== req.user!.id) {
+      res.status(403).json({ error: 'You can only update your own jobs' });
+      return;
+    }
+
     const [updatedJob] = await db
       .update(jobs)
       .set(updates)
       .where(eq(jobs.id, id))
       .returning();
-
-    if (!updatedJob) {
-      res.status(404).json({ error: 'Job not found' });
-      return;
-    }
 
     res.status(200).json(updatedJob);
   } catch (error) {
@@ -189,11 +194,11 @@ async function updateJobHandler(req: Request, res: Response) {
   }
 }
 
-router.patch('/:id', updateJobHandler);
-router.put('/:id', updateJobHandler);
+router.patch('/:id', requireAuth, updateJobHandler);
+router.put('/:id', requireAuth, updateJobHandler);
 
-// DELETE /jobs/:id - ta bort ett jobb
-router.delete('/:id', async (req: Request, res: Response) => {
+// DELETE /jobs/:id - ta bort ett eget jobb (skyddad + ägarskapskontroll)
+router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   const id = parsePositiveIntId(req.params.id);
   if (id === null) {
     res.status(400).json({ error: 'Invalid job ID' });
@@ -201,15 +206,21 @@ router.delete('/:id', async (req: Request, res: Response) => {
   }
 
   try {
+    const [existingJob] = await db.select().from(jobs).where(eq(jobs.id, id));
+    if (!existingJob) {
+      res.status(404).json({ error: 'Job not found' });
+      return;
+    }
+
+    if (existingJob.userId !== req.user!.id) {
+      res.status(403).json({ error: 'You can only delete your own jobs' });
+      return;
+    }
+
     const [deletedJob] = await db
       .delete(jobs)
       .where(eq(jobs.id, id))
       .returning();
-
-    if (!deletedJob) {
-      res.status(404).json({ error: 'Job not found' });
-      return;
-    }
 
     res.status(200).json({ message: 'Job deleted', job: deletedJob });
   } catch (error) {

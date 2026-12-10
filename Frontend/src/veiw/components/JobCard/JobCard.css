@@ -149,6 +149,29 @@
   border-color: #2c3a3a;
 }
 
+.job-card__buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.job-card__delete-btn {
+  background-color: var(--bg-error);
+  color: var(--text-error);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.job-card__delete-btn:hover {
+  opacity: 0.85;
+}
+
 @media (max-width: 720px) {
   .job-card__content {
     flex-direction: column;

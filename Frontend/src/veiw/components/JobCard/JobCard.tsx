@@ -4,9 +4,15 @@ import './JobCard.css';
 
 interface JobCardProps {
   job: job;
+  canDelete?: boolean;
+  onDelete?: (id: number) => void;
 }
 
-export default function JobCard({ job }: JobCardProps) {
+export default function JobCard({
+  job,
+  canDelete = false,
+  onDelete,
+}: JobCardProps) {
   const [isInterested, setIsInterested] = useState(false);
 
   const handleToggleInterested = () => {
@@ -71,15 +77,27 @@ export default function JobCard({ job }: JobCardProps) {
             ))}
           </ul>
 
-          <button
-            type="button"
-            className={`job-card__interest-btn ${
-              isInterested ? 'job-card__interest-btn--active' : ''
-            }`}
-            onClick={handleToggleInterested}
-          >
-            {isInterested ? 'Intressant ✓' : 'Markera som intressant'}
-          </button>
+          <div className="job-card__buttons">
+            <button
+              type="button"
+              className={`job-card__interest-btn ${
+                isInterested ? 'job-card__interest-btn--active' : ''
+              }`}
+              onClick={handleToggleInterested}
+            >
+              {isInterested ? 'Intressant ✓' : 'Markera som intressant'}
+            </button>
+
+            {canDelete && onDelete && (
+              <button
+                type="button"
+                className="job-card__delete-btn"
+                onClick={() => onDelete(job.id)}
+              >
+                Ta bort
+              </button>
+            )}
+          </div>
         </div>
       </article>
     </li>

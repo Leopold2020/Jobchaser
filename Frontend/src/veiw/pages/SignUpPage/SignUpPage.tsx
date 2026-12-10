@@ -1,30 +1,55 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import type { AuthResponse } from '../../../interfaces';
+import { apiRequest, setAuthSession } from '../../../utils/api';
 import '../AuthPage/AuthPage.css';
 
 export default function SignUpPage() {
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!name.trim() || !email.trim() || !password.trim()) {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedName || !trimmedEmail || !password) {
       setError('Fyll i namn, e-post och lösenord.');
-      setSubmittedMessage(null);
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Lösenordet måste vara minst 6 tecken långt.');
       return;
     }
 
     setError(null);
-    setSubmittedMessage(
-      `Konto registrerat (demo) för ${name.trim()} (${email.trim()}).`
-    );
-    setName('');
-    setEmail('');
-    setPassword('');
+    setIsSubmitting(true);
+
+    try {
+      const data = await apiRequest<AuthResponse>('/auth/signup', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          password,
+        }),
+      });
+
+      setAuthSession(data.token, data.user);
+      navigate('/jobs');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Kunde inte skapa konto just nu.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -32,18 +57,12 @@ export default function SignUpPage() {
       <section className="auth-card">
         <h1 className="auth-card__title">Skapa konto</h1>
         <p className="auth-card__subtitle">
-          Registrera dig för att kunna spara och hantera jobbannonser.
+          Registrera dig för att kunna publicera och hantera dina jobbannonser.
         </p>
 
         {error && (
           <p className="auth-card__error" role="alert">
             {error}
-          </p>
-        )}
-
-        {submittedMessage && (
-          <p className="auth-card__success" role="status">
-            {submittedMessage}
           </p>
         )}
 
@@ -93,8 +112,12 @@ export default function SignUpPage() {
             />
           </div>
 
-          <button type="submit" className="auth-card__submit">
-            Registrera konto
+          <button
+            type="submit"
+            className="auth-card__submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Registrerar…' : 'Registrera konto'}
           </button>
         </form>
 

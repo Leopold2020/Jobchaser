@@ -1,21 +1,47 @@
 import { useState, type FormEvent } from 'react';
-import type { job } from '../../../interfaces';
+import { Link } from 'react-router-dom';
+import type { AuthUser, job } from '../../../interfaces';
+import { apiRequest } from '../../../utils/api';
 import './AddJobForm.css';
 
 interface AddJobFormProps {
-  onAddJob: (newJob: job) => void;
+  currentUser: AuthUser | null;
+  onJobCreated: (newJob: job) => void;
 }
 
 const CONTRACT_OPTIONS = ['Full Time', 'Part Time', 'Contract', 'Internship'];
 
-export default function AddJobForm({ onAddJob }: AddJobFormProps) {
+export default function AddJobForm({
+  currentUser,
+  onJobCreated,
+}: AddJobFormProps) {
   const [position, setPosition] = useState('');
   const [company, setCompany] = useState('');
   const [location, setLocation] = useState('');
   const [contract, setContract] = useState(CONTRACT_OPTIONS[0]);
   const [formError, setFormError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  if (!currentUser) {
+    return (
+      <section className="add-job-form add-job-form--locked">
+        <h2 className="add-job-form__title">Lägg till nytt jobb</h2>
+        <p className="add-job-form__notice">
+          Du måste{' '}
+          <Link to="/signin" className="add-job-form__link">
+            logga in
+          </Link>{' '}
+          eller{' '}
+          <Link to="/signup" className="add-job-form__link">
+            skapa ett konto
+          </Link>{' '}
+          för att kunna publicera och hantera jobb.
+        </p>
+      </section>
+    );
+  }
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const trimmedPosition = position.trim();
@@ -27,27 +53,32 @@ export default function AddJobForm({ onAddJob }: AddJobFormProps) {
       return;
     }
 
-    const newJob: job = {
-      id: Date.now(),
-      company: trimmedCompany,
-      logo: '',
-      position: trimmedPosition,
-      role: 'Ny annons',
-      level: '',
-      postedAt: 'Nyss',
-      contract,
-      location: trimmedLocation,
-      languages: [],
-      tools: [],
-    };
-
-    onAddJob(newJob);
-
-    setPosition('');
-    setCompany('');
-    setLocation('');
-    setContract(CONTRACT_OPTIONS[0]);
     setFormError(null);
+    setIsSubmitting(true);
+
+    try {
+      const createdJob = await apiRequest<job>('/jobs', {
+        method: 'POST',
+        body: JSON.stringify({
+          company: trimmedCompany,
+          position: trimmedPosition,
+          location: trimmedLocation,
+          contract,
+        }),
+      });
+
+      onJobCreated(createdJob);
+      setPosition('');
+      setCompany('');
+      setLocation('');
+      setContract(CONTRACT_OPTIONS[0]);
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : 'Kunde inte spara jobbet.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -126,8 +157,12 @@ export default function AddJobForm({ onAddJob }: AddJobFormProps) {
       </div>
 
       <div className="add-job-form__actions">
-        <button type="submit" className="add-job-form__submit">
-          Lägg till jobb
+        <button
+          type="submit"
+          className="add-job-form__submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Sparar…' : 'Lägg till jobb'}
         </button>
       </div>
     </form>

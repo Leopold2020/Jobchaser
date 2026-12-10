@@ -1,26 +1,46 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import type { AuthResponse } from '../../../interfaces';
+import { apiRequest, setAuthSession } from '../../../utils/api';
 import '../AuthPage/AuthPage.css';
 
 export default function SignInPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!email.trim() || !password.trim()) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
       setError('Fyll i både e-post och lösenord.');
-      setSubmittedMessage(null);
       return;
     }
 
     setError(null);
-    setSubmittedMessage(`Inloggad (demo) som ${email.trim()}.`);
-    setEmail('');
-    setPassword('');
+    setIsSubmitting(true);
+
+    try {
+      const data = await apiRequest<AuthResponse>('/auth/signin', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: trimmedEmail,
+          password,
+        }),
+      });
+
+      setAuthSession(data.token, data.user);
+      navigate('/jobs');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Inloggningen misslyckades.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -34,12 +54,6 @@ export default function SignInPage() {
         {error && (
           <p className="auth-card__error" role="alert">
             {error}
-          </p>
-        )}
-
-        {submittedMessage && (
-          <p className="auth-card__success" role="status">
-            {submittedMessage}
           </p>
         )}
 
@@ -74,8 +88,12 @@ export default function SignInPage() {
             />
           </div>
 
-          <button type="submit" className="auth-card__submit">
-            Logga in
+          <button
+            type="submit"
+            className="auth-card__submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Loggar in…' : 'Logga in'}
           </button>
         </form>
 

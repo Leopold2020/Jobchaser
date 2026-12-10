@@ -1,31 +1,19 @@
 {
   "info": {
-    "name": "JobChaser API (Week 9)",
+    "name": "JobChaser API (Week 10)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:3000"
-    }
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" }
   ],
   "item": [
     {
       "name": "Health Check",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/health"
-      }
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
     },
     {
-      "name": "Users - List",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/users"
-      }
-    },
-    {
-      "name": "Users - Create",
+      "name": "Auth - Signup",
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -33,47 +21,64 @@
           "mode": "raw",
           "raw": "{\n  \"name\": \"Anna Andersson\",\n  \"email\": \"anna@example.com\",\n  \"password\": \"secret123\"\n}"
         },
-        "url": "{{baseUrl}}/users"
+        "url": "{{baseUrl}}/auth/signup"
       }
     },
     {
-      "name": "Users - Get With Jobs",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/users/1"
-      }
-    },
-    {
-      "name": "Jobs - List All",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/jobs"
-      }
-    },
-    {
-      "name": "Jobs - Get By ID",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/jobs/1"
-      }
-    },
-    {
-      "name": "Jobs - Create",
+      "name": "Auth - Signin",
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"userId\": 1,\n  \"company\": \"Acme AB\",\n  \"position\": \"Fullstack Developer\",\n  \"role\": \"Fullstack\",\n  \"level\": \"Midweight\",\n  \"contract\": \"Full Time\",\n  \"location\": \"Stockholm\",\n  \"languages\": [\"TypeScript\", \"SQL\"],\n  \"tools\": [\"React\", \"Express\"]\n}"
+          "raw": "{\n  \"email\": \"anna@example.com\",\n  \"password\": \"secret123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/signin"
+      }
+    },
+    {
+      "name": "Auth - Me",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "Jobs - List All",
+      "request": { "method": "GET", "url": "{{baseUrl}}/jobs" }
+    },
+    {
+      "name": "Jobs - List Mine (Protected)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/jobs/mine"
+      }
+    },
+    {
+      "name": "Jobs - Create (Protected)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company\": \"Acme AB\",\n  \"position\": \"Fullstack Developer\",\n  \"role\": \"Fullstack\",\n  \"level\": \"Midweight\",\n  \"contract\": \"Full Time\",\n  \"location\": \"Stockholm\",\n  \"languages\": [\"TypeScript\", \"SQL\"],\n  \"tools\": [\"React\", \"Express\"]\n}"
         },
         "url": "{{baseUrl}}/jobs"
       }
     },
     {
-      "name": "Jobs - Update",
+      "name": "Jobs - Update (Protected)",
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"location\": \"Remote\",\n  \"contract\": \"Part Time\"\n}"
@@ -82,9 +87,10 @@
       }
     },
     {
-      "name": "Jobs - Delete",
+      "name": "Jobs - Delete (Protected)",
       "request": {
         "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
         "url": "{{baseUrl}}/jobs/1"
       }
     }

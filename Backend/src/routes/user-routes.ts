@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { desc, eq } from 'drizzle-orm';
 import { Router, type Request, type Response } from 'express';
 import { db } from '../database/index.js';
@@ -26,7 +27,7 @@ router.get('/', async (_req: Request, res: Response) => {
   }
 });
 
-// POST /users - skapa användare
+// POST /users - skapa användare (med hashat lösenord)
 router.post('/', async (req: Request, res: Response) => {
   const { name, email, password } = req.body ?? {};
 
@@ -36,21 +37,22 @@ router.post('/', async (req: Request, res: Response) => {
     typeof email !== 'string' ||
     !email.trim() ||
     typeof password !== 'string' ||
-    !password.trim()
+    password.length < 6
   ) {
-    res
-      .status(400)
-      .json({ error: 'name, email, and password are required strings' });
+    res.status(400).json({
+      error: 'name, email, and password (at least 6 characters) are required',
+    });
     return;
   }
 
   try {
+    const passwordHash = await bcrypt.hash(password, 10);
     const [createdUser] = await db
       .insert(users)
       .values({
         name: name.trim(),
         email: email.trim().toLowerCase(),
-        passwordHash: password, // Week 10 adds bcrypt hashing via /auth/signup
+        passwordHash,
       })
       .returning({
         id: users.id,
