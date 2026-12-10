@@ -1,0 +1,19 @@
+.job-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.job-list__empty {
+  text-align: center;
+  background-color: #ffffff;
+  color: #7b8e8e;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 2.5rem 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 10px 20px rgba(91, 164, 164, 0.12);
+}

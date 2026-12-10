@@ -1,4 +1,6 @@
-export const jobs = [
+import type { job } from './interfaces';
+
+export const jobs: job[] = [
     {
       id: 1,
       company: "Photosnap",

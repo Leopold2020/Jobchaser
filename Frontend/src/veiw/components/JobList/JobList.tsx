@@ -1,28 +1,21 @@
 import type { job } from '../../../interfaces';
+import JobCard from '../JobCard/JobCard';
+import './JobList.css';
 
-export default function JobList(job:job) {
-    return (
-        <li>
-            <h3>{job.company}</h3>
-            <img src={job.logo} alt={`${job.company} logo`} />
-            <h4>{job.position}</h4>
-            <p>{job.role}</p>
-            <p>{job.level}</p>
-            <p>{job.postedAt}</p>
-            <p>{job.contract}</p>
-            <p>{job.location}</p>
-            <ul>
-                {job.languages.map((language, index) => (
-                    <li key={index}>{language}</li>
-                ))};
-            </ul>
-            {job.tools && (
-                <ul>
-                    {job.tools.map((tool, index) => (
-                        <li key={index}>{tool}</li>
-                    ))}
-                </ul>
-            )};
-        </li>
-    );
-};
+interface JobListProps {
+  jobs: job[];
+}
+
+export default function JobList({ jobs }: JobListProps) {
+  if (jobs.length === 0) {
+    return <p className="job-list__empty">Inga jobb</p>;
+  }
+
+  return (
+    <ul className="job-list">
+      {jobs.map((job) => (
+        <JobCard key={job.id} job={job} />
+      ))}
+    </ul>
+  );
+}
