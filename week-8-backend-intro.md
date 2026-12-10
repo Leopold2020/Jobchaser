@@ -26,5 +26,8 @@
 
 ## Teori / reflektionsfrågor
 - Vad är skillnaden mellan frontend och backend?
+  - Frontend körs i användarens webbläsare och ansvarar för gränssnitt, interaktion och presentation. Backend körs på en server och ansvarar för affärslogik, autentisering, säkerhet, API-endpoints och kommunikation med databasen.
 - Vad är en SQL-databas och vad menas med relationer mellan tabeller?
+  - En SQL-databas (relationsdatabas) lagrar strukturerad data i tabeller med rader och kolumner. Relationer kopplar samman tabeller via primärnycklar (`PRIMARY KEY`) och främmande nycklar (`FOREIGN KEY`), t.ex. att en användare i `users` kan äga flera jobb i `jobs` (one-to-many).
 - Vad är fördelarna och nackdelarna med att skriva rå SQL jämfört med att använda en ORM?
+  - **Fördelar med rå SQL:** Full kontroll över exakt vilka queries som körs, lättare att optimera avancerade frågor och inget extra abstraktionslager. **Nackdelar:** Mer boilerplate-kod, sämre typsäkerhet i TypeScript och större risk för felstavningar eller SQL-injektion om man inte använder parametriserade queries.

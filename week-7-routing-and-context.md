@@ -29,6 +29,10 @@
 
 ## Teori / reflektionsfrågor
 - Vad menas med routing i en webapp?
+  - Routing innebär att koppla olika URL-sökvägar (t.ex. `/jobs`, `/signup`, `/signin`) till specifika vyer eller komponenter så att användaren kan navigera mellan sidor, använda bakåt/framåt-knappar och dela länkar utan att hela sidan laddas om i en SPA.
 - Hur kan applicera kodbaserad routing vs. filbaserad?
+  - Vid kodbaserad routing (t.ex. React Router) definieras alla routes uttryckligen i koden med `<Routes>` och `<Route>`. Vid filbaserad routing (t.ex. Next.js eller TanStack Router-plugin) skapas routes automatiskt utifrån fil- och mappstrukturen i projektet.
 - Vad är syftet med Context API?
+  - Context API gör det möjligt att dela global eller halvglobal data (t.ex. tema, språk eller inloggad användare) genom hela komponentträdet utan att behöva skicka props manuellt genom varje nivå.
 - Vilket problem med props löser Context?
+  - Det löser så kallad "prop drilling", alltså att man tvingas skicka props vidare genom flera mellankomponenter som egentligen inte behöver datan själva bara för att nå en komponent längre ner i trädet.

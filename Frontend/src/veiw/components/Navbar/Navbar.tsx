@@ -1,37 +1,19 @@
-import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../../context/ThemeContext';
-import type { AuthUser } from '../../../interfaces';
-import {
-  AUTH_CHANGE_EVENT,
-  clearAuthSession,
-  getStoredUser,
-} from '../../../utils/api';
+import { useJobChaserStore } from '../../../store/useJobChaserStore';
 import './Navbar.css';
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() =>
-    getStoredUser()
+  const currentUser = useJobChaserStore((state) => state.user);
+  const favoriteCount = useJobChaserStore(
+    (state) => state.favoriteJobIds.length
   );
-
-  useEffect(() => {
-    const syncAuth = () => {
-      setCurrentUser(getStoredUser());
-    };
-
-    window.addEventListener(AUTH_CHANGE_EVENT, syncAuth);
-    window.addEventListener('storage', syncAuth);
-
-    return () => {
-      window.removeEventListener(AUTH_CHANGE_EVENT, syncAuth);
-      window.removeEventListener('storage', syncAuth);
-    };
-  }, []);
+  const logout = useJobChaserStore((state) => state.logout);
 
   const handleSignOut = () => {
-    clearAuthSession();
+    logout();
     navigate('/signin');
   };
 
@@ -52,6 +34,12 @@ export default function Navbar() {
             >
               Jobb
             </NavLink>
+
+            {favoriteCount > 0 && (
+              <span className="navbar__user" title="Sparade favoriter">
+                ★ {favoriteCount}
+              </span>
+            )}
 
             {currentUser ? (
               <>

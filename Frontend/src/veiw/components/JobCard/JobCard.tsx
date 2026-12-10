@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import type { job } from '../../../interfaces';
+import { useJobChaserStore } from '../../../store/useJobChaserStore';
 import './JobCard.css';
 
 interface JobCardProps {
@@ -13,15 +13,17 @@ export default function JobCard({
   canDelete = false,
   onDelete,
 }: JobCardProps) {
-  const [isInterested, setIsInterested] = useState(false);
+  const isFavorite = useJobChaserStore((state) =>
+    state.favoriteJobIds.includes(job.id)
+  );
+  const toggleFavorite = useJobChaserStore((state) => state.toggleFavorite);
 
-  const handleToggleInterested = () => {
-    const nextState = !isInterested;
-    setIsInterested(nextState);
+  const handleToggleFavorite = () => {
+    toggleFavorite(job.id);
     console.log(
-      nextState
-        ? `Markerade som intressant: ${job.position} på ${job.company}`
-        : `Tog bort markering: ${job.position} på ${job.company}`
+      !isFavorite
+        ? `Sparade som favorit: ${job.position} på ${job.company}`
+        : `Tog bort favorit: ${job.position} på ${job.company}`
     );
   };
 
@@ -33,7 +35,7 @@ export default function JobCard({
   ].filter(Boolean);
 
   return (
-    <li className={`job-card ${isInterested ? 'job-card--interested' : ''}`}>
+    <li className={`job-card ${isFavorite ? 'job-card--interested' : ''}`}>
       <article className="job-card__content">
         <div className="job-card__main">
           {job.logo ? (
@@ -51,9 +53,7 @@ export default function JobCard({
           <div className="job-card__info">
             <div className="job-card__company-row">
               <span className="job-card__company">{job.company}</span>
-              {isInterested && (
-                <span className="job-card__badge">Intressant</span>
-              )}
+              {isFavorite && <span className="job-card__badge">Favorit ★</span>}
             </div>
 
             <h2 className="job-card__position">{job.position}</h2>
@@ -81,11 +81,11 @@ export default function JobCard({
             <button
               type="button"
               className={`job-card__interest-btn ${
-                isInterested ? 'job-card__interest-btn--active' : ''
+                isFavorite ? 'job-card__interest-btn--active' : ''
               }`}
-              onClick={handleToggleInterested}
+              onClick={handleToggleFavorite}
             >
-              {isInterested ? 'Intressant ✓' : 'Markera som intressant'}
+              {isFavorite ? 'Sparad favorit ★' : 'Spara favorit ☆'}
             </button>
 
             {canDelete && onDelete && (

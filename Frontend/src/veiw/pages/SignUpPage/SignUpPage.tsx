@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { AuthResponse } from '../../../interfaces';
-import { apiRequest, setAuthSession } from '../../../utils/api';
+import { useJobChaserStore } from '../../../store/useJobChaserStore';
+import { apiRequest } from '../../../utils/api';
 import '../AuthPage/AuthPage.css';
 
 export default function SignUpPage() {
   const navigate = useNavigate();
+  const setAuth = useJobChaserStore((state) => state.setAuth);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +43,7 @@ export default function SignUpPage() {
         }),
       });
 
-      setAuthSession(data.token, data.user);
+      setAuth(data.token, data.user);
       navigate('/jobs');
     } catch (err) {
       setError(
