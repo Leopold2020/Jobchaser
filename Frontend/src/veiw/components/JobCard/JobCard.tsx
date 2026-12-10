@@ -19,17 +19,28 @@ export default function JobCard({ job }: JobCardProps) {
     );
   };
 
-  const tags = [job.role, job.level, ...job.languages, ...(job.tools ?? [])];
+  const tags = [
+    job.role,
+    job.level,
+    ...job.languages,
+    ...(job.tools ?? []),
+  ].filter(Boolean);
 
   return (
     <li className={`job-card ${isInterested ? 'job-card--interested' : ''}`}>
       <article className="job-card__content">
         <div className="job-card__main">
-          <img
-            className="job-card__logo"
-            src={job.logo}
-            alt={`${job.company} logo`}
-          />
+          {job.logo ? (
+            <img
+              className="job-card__logo"
+              src={job.logo}
+              alt={`${job.company} logo`}
+            />
+          ) : (
+            <div className="job-card__logo-fallback" aria-hidden="true">
+              {job.company.charAt(0).toUpperCase()}
+            </div>
+          )}
 
           <div className="job-card__info">
             <div className="job-card__company-row">

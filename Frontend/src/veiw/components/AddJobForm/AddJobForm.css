@@ -1,0 +1,81 @@
+.add-job-form {
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 10px 20px rgba(91, 164, 164, 0.12);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.add-job-form__title {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  color: #2c3a3a;
+}
+
+.add-job-form__error {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 6px;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.add-job-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.add-job-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.add-job-form__label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #2c3a3a;
+}
+
+.add-job-form__input {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #c9e3e3;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: #2c3a3a;
+  background-color: #f8fcfc;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.add-job-form__input:focus {
+  outline: none;
+  border-color: #5ba4a4;
+  box-shadow: 0 0 0 3px rgba(91, 164, 164, 0.18);
+  background-color: #ffffff;
+}
+
+.add-job-form__actions {
+  margin-top: 1.1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.add-job-form__submit {
+  background-color: #5ba4a4;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.add-job-form__submit:hover {
+  background-color: #498c8c;
+}

@@ -38,6 +38,20 @@
   object-fit: contain;
 }
 
+.job-card__logo-fallback {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: #5ba4a4;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
 .job-card__info {
   display: flex;
   flex-direction: column;
