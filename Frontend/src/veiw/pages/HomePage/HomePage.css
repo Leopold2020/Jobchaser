@@ -11,31 +11,31 @@
 .home-page__title {
   margin: 0 0 0.35rem;
   font-size: 2rem;
-  color: #2c3a3a;
+  color: var(--text-primary);
 }
 
 .home-page__subtitle {
   margin: 0;
-  color: #7b8e8e;
+  color: var(--text-muted);
   font-size: 1rem;
 }
 
 .home-page__status,
 .home-page__error {
   text-align: center;
-  background-color: #ffffff;
+  background-color: var(--bg-surface);
   font-size: 1.05rem;
   font-weight: 600;
   padding: 2.25rem 1.5rem;
   border-radius: 8px;
-  box-shadow: 0 10px 20px rgba(91, 164, 164, 0.12);
+  box-shadow: var(--shadow-card);
 }
 
 .home-page__status {
-  color: #5ba4a4;
+  color: var(--accent);
 }
 
 .home-page__error {
-  color: #b91c1c;
-  background-color: #fef2f2;
+  color: var(--text-error);
+  background-color: var(--bg-error);
 }

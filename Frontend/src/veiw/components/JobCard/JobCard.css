@@ -1,19 +1,20 @@
 .job-card {
-  background-color: #ffffff;
+  background-color: var(--bg-surface);
   border-radius: 8px;
   border-left: 5px solid transparent;
-  box-shadow: 0 10px 20px rgba(91, 164, 164, 0.12);
+  box-shadow: var(--shadow-card);
   padding: 1.5rem 1.75rem;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease,
+    background-color 0.2s ease;
 }
 
 .job-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 24px rgba(91, 164, 164, 0.18);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .job-card--interested {
-  border-left-color: #5ba4a4;
+  border-left-color: var(--accent);
 }
 
 .job-card__content {
@@ -43,7 +44,7 @@
   height: 64px;
   flex-shrink: 0;
   border-radius: 50%;
-  background-color: #5ba4a4;
+  background-color: var(--accent);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -65,13 +66,13 @@
 }
 
 .job-card__company {
-  color: #5ba4a4;
+  color: var(--accent);
   font-weight: 700;
   font-size: 0.95rem;
 }
 
 .job-card__badge {
-  background-color: #5ba4a4;
+  background-color: var(--accent);
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 700;
@@ -85,7 +86,7 @@
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: #2c3a3a;
+  color: var(--text-primary);
 }
 
 .job-card__meta {
@@ -93,7 +94,7 @@
   align-items: center;
   gap: 0.6rem;
   flex-wrap: wrap;
-  color: #7b8e8e;
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -116,8 +117,8 @@
 }
 
 .job-card__tag {
-  background-color: #effafa;
-  color: #5ba4a4;
+  background-color: var(--bg-tag);
+  color: var(--accent);
   font-weight: 700;
   font-size: 0.85rem;
   padding: 0.35rem 0.65rem;
@@ -125,9 +126,9 @@
 }
 
 .job-card__interest-btn {
-  background-color: #effafa;
-  color: #2c3a3a;
-  border: 1px solid #c9e3e3;
+  background-color: var(--bg-tag);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: 6px;
   padding: 0.45rem 0.9rem;
   font-size: 0.85rem;
@@ -137,9 +138,9 @@
 }
 
 .job-card__interest-btn:hover {
-  background-color: #5ba4a4;
+  background-color: var(--accent);
   color: #ffffff;
-  border-color: #5ba4a4;
+  border-color: var(--accent);
 }
 
 .job-card__interest-btn--active {
@@ -164,7 +165,7 @@
     align-items: flex-start;
     margin-left: 0;
     padding-top: 0.75rem;
-    border-top: 1px solid #e4ecec;
+    border-top: 1px solid var(--border-divider);
   }
 
   .job-card__tags {

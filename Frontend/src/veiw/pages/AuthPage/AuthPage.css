@@ -1,0 +1,114 @@
+.auth-page {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+}
+
+.auth-card {
+  background-color: var(--bg-surface);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+  padding: 2rem 1.75rem;
+}
+
+.auth-card__title {
+  margin: 0 0 0.4rem;
+  font-size: 1.65rem;
+  color: var(--text-primary);
+}
+
+.auth-card__subtitle {
+  margin: 0 0 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.auth-card__error {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 6px;
+  background-color: var(--bg-error);
+  color: var(--text-error);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.auth-card__success {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 6px;
+  background-color: var(--bg-success);
+  color: var(--text-success);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.auth-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-card__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.auth-card__label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.auth-card__input {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--text-primary);
+  background-color: var(--bg-input);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-card__input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91, 164, 164, 0.22);
+  background-color: var(--bg-surface);
+}
+
+.auth-card__submit {
+  margin-top: 0.4rem;
+  background-color: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.7rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.auth-card__submit:hover {
+  background-color: var(--accent-hover);
+}
+
+.auth-card__footer {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.auth-card__link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-card__link:hover {
+  text-decoration: underline;
+}
